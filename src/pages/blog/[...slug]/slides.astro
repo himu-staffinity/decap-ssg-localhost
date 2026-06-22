@@ -1,0 +1,66 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import { Marked } from "marked";
+import "../../../styles/global.css";
+
+const marked = new Marked();
+
+export async function getStaticPaths() {
+  const blogEntries = await getCollection("blog");
+  return blogEntries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { id: entry.id },
+  }));
+}
+
+const { id } = Astro.props;
+const entry = await getEntry("blog", id);
+const rawSlides = entry.body ? entry.body.trim().split(/\n---\n/) : ["No content"];
+const slidesHtml = rawSlides.map((s) => marked.parse(s));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{entry.data.title} - Slides</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/theme/dracula.css" id="theme-link" />
+  </head>
+  <body data-theme="dark">
+    <div class="reveal">
+      <div class="slides">
+        {slidesHtml.map((html, i) => (
+          <section key={i}>
+            <div set:html={html} />
+          </section>
+        ))}
+      </div>
+    </div>
+
+    <div class="fixed top-4 right-4 z-50 flex gap-2">
+      <a href={`/blog/${id}/`} class="btn btn-ghost btn-sm text-white">
+        &#8592; Blog
+      </a>
+      <a href="/" class="btn btn-ghost btn-sm text-white">
+        &#8962; Home
+      </a>
+    </div>
+
+    <script type="module">
+      import Reveal from "https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.esm.js";
+      import Markdown from "https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/markdown/markdown.esm.js";
+      import Highlight from "https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/highlight/highlight.esm.js";
+      import Notes from "https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.esm.js";
+
+      const deck = new Reveal({
+        plugins: [Markdown, Highlight, Notes],
+        hash: true,
+        slideNumber: true,
+        navigationMode: "linear",
+      });
+      deck.initialize();
+    </script>
+  </body>
+</html>

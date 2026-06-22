@@ -1,0 +1,53 @@
+---
+import "../styles/global.css";
+
+export interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description ?? title} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-base-200">
+    <div class="navbar bg-base-100 shadow-sm mb-8">
+      <div class="flex-1">
+        <a href="/" class="btn btn-ghost text-xl">Astro Blog</a>
+      </div>
+      <div class="flex-none gap-2">
+        <select
+          id="theme-select"
+          class="select select-bordered select-sm"
+        >
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="cupcake">Cupcake</option>
+          <option value="pastel">Pastel</option>
+          <option value="forest">Forest</option>
+        </select>
+        <a href="/admin/" class="btn btn-soft btn-sm">Admin</a>
+      </div>
+    </div>
+    <main class="max-w-4xl mx-auto px-4 pb-16">
+      <slot />
+    </main>
+
+    <script>
+      const themeSelect = document.getElementById("theme-select");
+      const saved = localStorage.getItem("theme") || "light";
+      document.documentElement.dataset.theme = saved;
+      themeSelect.value = saved;
+      themeSelect.addEventListener("change", () => {
+        document.documentElement.dataset.theme = themeSelect.value;
+        localStorage.setItem("theme", themeSelect.value);
+      });
+    </script>
+  </body>
+</html>

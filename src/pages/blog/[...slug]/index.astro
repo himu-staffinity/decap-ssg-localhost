@@ -1,0 +1,54 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import { getCollection, getEntry, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const blogEntries = await getCollection("blog");
+  return blogEntries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { id: entry.id },
+  }));
+}
+
+const { id } = Astro.props;
+const entry = await getEntry("blog", id);
+const { Content } = await render(entry);
+---
+
+<Layout title={`${entry.data.title} - Astro Blog`}>
+  <article class="max-w-3xl mx-auto">
+    <a href="/" class="btn btn-ghost btn-sm mb-6">&larr; Back to blog</a>
+
+    {entry.data.thumbnail && (
+      <figure class="mb-8 rounded-box overflow-hidden">
+        <img
+          src={entry.data.thumbnail}
+          alt={entry.data.title}
+          class="w-full max-h-96 object-cover"
+        />
+      </figure>
+    )}
+
+    <div class="prose max-w-none">
+      <h1 class="text-4xl font-bold mb-2">{entry.data.title}</h1>
+      <div class="flex items-center gap-3 text-sm text-base-content/60 mb-8">
+        <time datetime={entry.data.date.toISOString()}>
+          {entry.data.date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          })}
+        </time>
+        <span class="badge badge-outline badge-sm">Blog</span>
+      </div>
+      <div class="prose-headings:text-base-content prose-p:text-base-content/80 prose-a:text-primary">
+        <Content />
+      </div>
+    </div>
+    <div class="mt-12 flex justify-center">
+      <a href={`/blog/${id}/slides`} class="btn btn-primary">
+        View Slides
+      </a>
+    </div>
+  </article>
+</Layout>

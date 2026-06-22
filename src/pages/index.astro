@@ -1,33 +1,31 @@
 ---
-import "../styles/global.css";
+import Layout from "../layouts/Layout.astro";
 import { getCollection } from "astro:content";
 
 const blogPosts = await getCollection("blog");
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body class="p-8 max-w-2xl mx-auto">
-    <h1 class="text-3xl font-bold mb-6">Astro Blog</h1>
-    <ul class="space-y-4">
-      {blogPosts.map((post) => (
-        <li>
-          <a href={`/blog/${post.id}/`} class="text-blue-600 hover:underline text-lg">
-            {post.data.title}
-          </a>
-          <br />
-          <time class="text-sm text-gray-500">
-            {post.data.date.toLocaleDateString()}
-          </time>
-        </li>
-      ))}
-    </ul>
-  </body>
-</html>
+<Layout title="Astro Blog">
+  <div class="grid gap-6 md:grid-cols-2">
+    {blogPosts.map((post) => (
+      <a href={`/blog/${post.id}/`} class="card card-compact bg-base-100 shadow-sm hover:shadow-md transition-shadow">
+        {post.data.thumbnail && (
+          <figure>
+            <img
+              src={post.data.thumbnail}
+              alt={post.data.title}
+              class="h-48 w-full object-cover"
+            />
+          </figure>
+        )}
+        <div class="card-body">
+          <h2 class="card-title">{post.data.title}</h2>
+          {post.data.description && <p class="text-sm text-base-content/70">{post.data.description}</p>}
+          <div class="card-actions justify-end">
+            <time class="text-xs text-base-content/50">{post.data.date.toLocaleDateString()}</time>
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+</Layout>
