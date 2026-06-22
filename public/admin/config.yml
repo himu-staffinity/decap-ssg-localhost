@@ -1,13 +1,19 @@
-# For local development: run `bun run decap-server`, then use the proxy backend below.
-# For production (Netlify/GitHub OAuth): uncomment the git-gateway backend and remove the proxy block.
-backend:
-  name: proxy
-  proxy_url: http://localhost:8081/api/v1
-  branch: main
-
+# ── Local development ──
+# Run `bun run decap-server` and uncomment the proxy block below, comment out the github block.
+#
 # backend:
-#   name: git-gateway
+#   name: proxy
+#   proxy_url: http://localhost:8081/api/v1
 #   branch: main
+
+# ── Production (Cloudflare Pages + GitHub OAuth) ──
+backend:
+  name: github
+  repo: your-org/your-repo
+  branch: main
+  site_domain: https://your-site.pages.dev
+  base_url: https://your-site.pages.dev
+  auth_endpoint: /api/auth
 
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"
