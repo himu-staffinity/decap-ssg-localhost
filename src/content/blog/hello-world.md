@@ -1,7 +1,7 @@
 ---
-title: Hello World
+title: DecapCMS server
 date: 2026-01-15
-description: Welcome to the blog
+thumbnail: /images/uploads/image.jpg
+description: A test using Decap CMS for Cloudfare pages
 ---
-
-This is your first blog post. Edit or delete it, then start writing!
+Let's test this out.

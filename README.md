@@ -1,43 +1,63 @@
-# Astro Starter Kit: Minimal
+# AstroDecap SSG
+
+A **static site generator** combining [Astro](https://astro.build) with [Decap CMS](https://decapcms.org) for Git-based content management, deployed to **Cloudflare Pages**.
+
+Built with **Bun**, styled with **Tailwind CSS v4**, and powered by **Astro v7** content collections.
+
+## Features
+
+- **Astro SSG** — Fast static site generation with dynamic routing
+- **Decap CMS** — Git-based CMS admin UI at `/admin/`
+- **Blog collection** — Markdown posts with Zod-validated frontmatter
+- **Tailwind CSS v4** — Utility-first styling via Vite plugin (no config file)
+- **Cloudflare Pages** — Zero-config deployment
+
+## Quick Start
 
 ```sh
-bun create astro@latest -- --template minimal
+bun install
+bun run dev          # Start dev server at localhost:4321
+bun run decap:dev    # Start Dev server + Decap CMS proxy
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Commands
 
-## 🚀 Project Structure
+| Command | Purpose |
+|---|---|
+| `bun run dev` | Astro dev server |
+| `bun run build` | Build to `dist/` |
+| `bun run preview` | Preview production build |
+| `bun run decap-server` | Start Decap CMS proxy (port 8081) |
+| `bun run decap:dev` | Proxy + Astro dev together |
+| `bun run astro` | Access Astro CLI |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Local CMS Development
 
-```text
-/
+1. `bun run decap:dev` — starts both the Decap proxy and Astro dev server.
+2. Open `http://localhost:4321/admin/` to manage content.
+3. Changes save directly to the local Git repo.
+
+## Deployment
+
+```sh
+bun run build    # outputs to dist/
+```
+
+Connect the repo to **Cloudflare Pages** with:
+- Build command: `bun run build`
+- Output directory: `dist`
+- Environment variable: `NODE_VERSION = 22.12.0`
+
+## Project Structure
+
+```
 ├── public/
+│   ├── admin/             # Decap CMS UI + config
+│   └── images/uploads/    # Media uploads
 ├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+│   ├── content.config.ts  # Content collections & Zod schemas
+│   ├── content/blog/      # Blog markdown files
+│   ├── pages/             # Astro routes
+│   └── styles/global.css  # Tailwind entry point
+└── astro.config.mjs       # Astro config
 ```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

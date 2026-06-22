@@ -1,22 +1,78 @@
-## Development
+# Astro SSG + Decap CMS — AI Agent Guide
 
-When starting the dev server, use background mode:
+## Project Overview
+
+This is an **Astro v7** static site generator integrated with **Decap CMS v3** (Git-based CMS). Uses **Tailwind CSS v4** (Vite plugin, no config file needed) and **Bun** as package manager. Deployment target: **Cloudflare Pages**.
+
+## Directory Structure
+
+```
+├── public/
+│   ├── admin/
+│   │   ├── config.yml          # Decap CMS configuration (collections, backend)
+│   │   └── index.html           # Decap CMS admin UI (CDN-loaded)
+│   └── images/uploads/          # Media uploads destination
+├── src/
+│   ├── content.config.ts        # Content collections (Astro v5+ API)
+│   ├── content/blog/            # Blog markdown files
+│   ├── pages/
+│   │   ├── index.astro           # Blog listing page
+│   │   └── blog/[...slug].astro # Dynamic blog detail pages
+│   └── styles/global.css        # Tailwind v4 entry (@import "tailwindcss")
+└── astro.config.mjs             # Astro config with Tailwind Vite plugin
+```
+
+## Key Architecture
+
+- **Content collections**: Defined in `src/content.config.ts` using `astro:content` + Zod schema. Blog posts are `.md` files in `src/content/blog/`.
+- **Routing**: Blog listing at `/`, dynamic detail pages at `/blog/[slug]/` via `getStaticPaths`.
+- **Decap CMS**: Admin UI at `/admin` (CDN). Local dev uses proxy backend (port 8081). For production, switch to `git-gateway` backend.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `bun run dev` | Start Astro dev server |
+| `bun run build` | Build to `dist/` |
+| `bun run preview` | Preview production build locally |
+| `bun run decap-server` | Start Decap CMS proxy (port 8081) |
+| `bun run decap:dev` | Start both proxy + Astro dev concurrently |
+| `bun run astro` | Access Astro CLI |
+
+When starting the dev server for agent work, use background mode:
 
 ```
 astro dev --background
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Manage with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+
+## Decap CMS Local Development
+
+1. Run `bun run decap:dev` to start both the proxy and Astro dev server.
+2. Visit `http://localhost:4321/admin/` to access the CMS admin UI.
+3. Content changes are saved directly to local Git repository.
+4. **For production**: Edit `public/admin/config.yml` — uncomment `git-gateway` backend, remove proxy block.
+
+## Tailwind CSS v4 Notes
+
+- No `tailwind.config.js` needed. Configuration is done via CSS with `@import "tailwindcss"`.
+- The `@tailwindcss/vite` plugin is configured in `astro.config.mjs`.
+
+## Deployment to Cloudflare Pages
+
+1. Run `bun run build` to produce the `dist/` directory.
+2. Connect the Git repository to Cloudflare Pages.
+3. Set build command: `bun run build`
+4. Set build output directory: `dist`
+5. Set `NODE_VERSION` env variable to `22.12.0` (matches `engines` in package.json).
 
 ## Documentation
 
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
+- Astro: https://docs.astro.build
 - [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
 - [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+- Decap CMS: https://decapcms.org/docs/
+- Local Decap CMS proxy docs: `docs/decapcms-docs.md`
