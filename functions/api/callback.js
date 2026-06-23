@@ -11,21 +11,45 @@ async function checkRepoAccess(token, repo) {
   const userRes = await fetch(`${GITHUB_API_URL}/user`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!userRes.ok) return false;
+  console.log("[checkRepoAccess] GET /user status:", userRes.status);
+  if (!userRes.ok) {
+    console.log("[checkRepoAccess] /user failed, body:", await userRes.text());
+    return false;
+  }
   const user = await userRes.json();
+  console.log("[checkRepoAccess] user.login:", user.login);
 
   const collabRes = await fetch(
     `${GITHUB_API_URL}/repos/${repo}/collaborators/${user.login}`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
-  if (collabRes.status === 204) return true;
+  console.log("[checkRepoAccess] GET /collaborators status:", collabRes.status);
+
+  if (collabRes.status === 204) {
+    console.log("[checkRepoAccess] user IS a direct collaborator");
+    return true;
+  }
+
+  if (collabRes.status === 404) {
+    console.log("[checkRepoAccess] user NOT a direct collaborator, checking repo permissions...");
+  } else {
+    const collabBody = await collabRes.text();
+    console.log("[checkRepoAccess] /collaborators unexpected status, body:", collabBody);
+  }
 
   const repoRes = await fetch(`${GITHUB_API_URL}/repos/${repo}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!repoRes.ok) return false;
+  console.log("[checkRepoAccess] GET /repo status:", repoRes.status);
+  if (!repoRes.ok) {
+    console.log("[checkRepoAccess] /repo failed, body:", await repoRes.text());
+    return false;
+  }
   const repoData = await repoRes.json();
-  return repoData.permissions?.push === true;
+  console.log("[checkRepoAccess] repo permissions:", JSON.stringify(repoData.permissions));
+  const hasPush = repoData.permissions?.push === true;
+  console.log("[checkRepoAccess] hasPush:", hasPush);
+  return hasPush;
 }
 
 export async function onRequest(context) {
@@ -57,6 +81,7 @@ export async function onRequest(context) {
 
   const clientId = env.GITHUB_CLIENT_ID;
   const clientSecret = env.GITHUB_CLIENT_SECRET;
+  console.log("[callback] targetRepo:", targetRepo, "clientId set:", !!clientId, "clientSecret set:", !!clientSecret);
   if (!clientId || !clientSecret) {
     return new Response("OAuth credentials not configured", { status: 500 });
   }
