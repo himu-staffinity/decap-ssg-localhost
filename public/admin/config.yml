@@ -6,16 +6,27 @@
 #   proxy_url: http://localhost:8081/api/v1
 #   branch: main
 
-# ── Production (Cloudflare Pages + GitHub OAuth) ──
+# ── Local development (Wrangler + GitHub OAuth) ──
 backend:
   name: github
-  repo: StaffinityAI/astro-ssg-decap-demo
+  repo: himu-staffinity/decap-ssg-localhost
   branch: main
-  base_url: https://astro-ssg-decap-demo.pages.dev
+  base_url: http://localhost:8788
   auth_endpoint: api/auth
 
-site_url: https://astro-ssg-decap-demo.pages.dev
-display_url: https://astro-ssg-decap-demo.pages.dev
+site_url: http://localhost:8788
+display_url: http://localhost:8788
+
+# ── Production (Cloudflare Pages + GitHub OAuth) ──
+# backend:
+#   name: github
+#   repo: himu-staffinity/decap-ssg-localhost
+#   branch: main
+#   base_url: https://astro-ssg-decap-demo.pages.dev
+#   auth_endpoint: api/auth
+#
+# site_url: https://astro-ssg-decap-demo.pages.dev
+# display_url: https://astro-ssg-decap-demo.pages.dev
 
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"

@@ -107,20 +107,43 @@ export async function onRequest(context) {
     );
   }
 
+  const escapedToken = accessToken.replace(/"/g, '\\"');
+
   return new Response(
     `<!DOCTYPE html>
 <html><head><title>Authenticating...</title><meta charset="utf-8" /></head>
 <body><script>
 (function() {
-  var token = "${accessToken.replace(/"/g, '\\"')}";
-  if (window.opener && window.opener !== window) {
-    window.opener.postMessage(JSON.stringify({ token: token }), "*");
+  var token = "${escapedToken}";
+  var baseUrl = "${baseUrl}";
+
+  function sendSuccess() {
+    window.opener.postMessage(
+      'authorization:github:success:' + JSON.stringify({ token: token }),
+      "*"
+    );
     window.close();
     setTimeout(function() {
       document.body.innerHTML = "<p style='text-align:center;font-family:sans-serif;padding-top:2rem'>Authentication complete. You can close this window.</p>";
     }, 1000);
+  }
+
+  if (window.opener && window.opener !== window) {
+    window.opener.postMessage('authorizing:github', "*");
+
+    var handshakeTimeout = setTimeout(function() {
+      sendSuccess();
+    }, 3000);
+
+    window.addEventListener('message', function handler(e) {
+      if (e.data === 'authorizing:github') {
+        window.removeEventListener('message', handler);
+        clearTimeout(handshakeTimeout);
+        sendSuccess();
+      }
+    });
   } else {
-    window.location.href = "${baseUrl}/admin/";
+    window.location.href = baseUrl + "/admin/";
   }
 })();
 </script></body></html>`,
