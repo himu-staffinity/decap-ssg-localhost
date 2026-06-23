@@ -1,5 +1,9 @@
 const GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token";
 const GITHUB_API_URL = "https://api.github.com";
+const GITHUB_API_HEADERS = (token) => ({
+  Authorization: `Bearer ${token}`,
+  "User-Agent": "decap-cms-cloudflare",
+});
 
 function extractCookie(cookieHeader, name) {
   if (!cookieHeader) return null;
@@ -9,7 +13,7 @@ function extractCookie(cookieHeader, name) {
 
 async function checkRepoAccess(token, repo) {
   const userRes = await fetch(`${GITHUB_API_URL}/user`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: GITHUB_API_HEADERS(token),
   });
   if (!userRes.ok) {
     const body = await userRes.text();
@@ -20,14 +24,14 @@ async function checkRepoAccess(token, repo) {
 
   const collabRes = await fetch(
     `${GITHUB_API_URL}/repos/${repo}/collaborators/${username}`,
-    { headers: { Authorization: `Bearer ${token}` } },
+    { headers: GITHUB_API_HEADERS(token) },
   );
   if (collabRes.status === 204) {
     return { allowed: true, reason: "direct collaborator" };
   }
 
   const repoRes = await fetch(`${GITHUB_API_URL}/repos/${repo}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: GITHUB_API_HEADERS(token),
   });
   if (!repoRes.ok) {
     const body = await repoRes.text();
