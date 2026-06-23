@@ -107,11 +107,29 @@ export async function onRequest(context) {
     );
   }
 
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: `${baseUrl}/admin/`,
-      "Set-Cookie": `decap_cms_token=${accessToken}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=86400`,
+  return new Response(
+    `<!DOCTYPE html>
+<html><head><title>Authenticating...</title><meta charset="utf-8" /></head>
+<body><script>
+(function() {
+  var token = "${accessToken.replace(/"/g, '\\"')}";
+  if (window.opener && window.opener !== window) {
+    window.opener.postMessage(JSON.stringify({ token: token }), "*");
+    window.close();
+    setTimeout(function() {
+      document.body.innerHTML = "<p style='text-align:center;font-family:sans-serif;padding-top:2rem'>Authentication complete. You can close this window.</p>";
+    }, 1000);
+  } else {
+    window.location.href = "${baseUrl}/admin/";
+  }
+})();
+</script></body></html>`,
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Set-Cookie": `decap_cms_token=${accessToken}; Secure; SameSite=Lax; Path=/; Max-Age=86400`,
+      },
     },
-  });
+  );
 }

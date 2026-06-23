@@ -6,6 +6,17 @@
     <title>Content Manager</title>
   </head>
   <body>
+    <script>
+      (function() {
+        var m = document.cookie.match(/(?:^|;\s*)decap_cms_token=([^;]*)/);
+        var token = m ? m[1] : null;
+        if (token) {
+          addEventListener("load", function() {
+            window.postMessage(JSON.stringify({ token: token }), origin);
+          });
+        }
+      })();
+    </script>
     <script src="https://unpkg.com/decap-cms@^3.4.0/dist/decap-cms.js"></script>
   </body>
 </html>
